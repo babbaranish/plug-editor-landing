@@ -67,6 +67,42 @@ public/
 └── sitemap.xml
 ```
 
+## Deploying to GitHub Pages
+
+The repo ships with `.github/workflows/deploy.yml` — an Actions workflow that
+builds the site and publishes it to GitHub Pages on every push to `main`.
+
+**One-time setup (in the GitHub UI):**
+
+1. Push the project to GitHub.
+2. Repo → **Settings** → **Pages**.
+3. Under **Build and deployment** → **Source**, choose **GitHub Actions**.
+   *(Don't pick "Deploy from a branch" — the workflow uses the official
+   `actions/deploy-pages@v4` artifact upload flow, not `gh-pages`.)*
+4. Push a commit to `main` (or run the workflow manually via Actions →
+   *Deploy to GitHub Pages* → *Run workflow*). The first run will:
+   - install deps with `npm ci`
+   - run the test suite
+   - build with `BASE_PATH=/<repo-name>/` so all asset URLs are correctly prefixed
+   - copy `dist/index.html` → `dist/404.html` so anchor refreshes don't 404
+   - upload `dist/` as the Pages artifact and deploy
+
+The deployed URL is shown at the bottom of the deploy job (typically
+`https://<user>.github.io/<repo-name>/`).
+
+**Local build with the same base path:**
+
+```bash
+BASE_PATH=/plug-editor-landing/ npm run build
+npm run preview
+# open http://localhost:4173/plug-editor-landing/
+```
+
+**Custom domain:** If you point a custom domain at the Pages site, drop
+`BASE_PATH` (or set it to `/`) — the default base is `/`, so no other config
+needs to change. Add a `public/CNAME` file containing the domain name and
+re-deploy.
+
 ## License
 
 MIT

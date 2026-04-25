@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Allow GITHUB_TOKEN to deploy + claim an OIDC id token for the Pages action.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Skip stale runs if a newer push lands while one is in flight.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        # Project pages are served from /<repo-name>/ — set BASE_PATH so Vite
+        # rewrites all asset URLs under that prefix. GITHUB_REPOSITORY is "owner/repo".
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY##*/}"
+          BASE_PATH="/${REPO_NAME}/" npm run build
+
+      - name: SPA 404 fallback
+        # GitHub Pages serves 404.html for any unknown path. Copying index.html
+        # there means a refresh on /#features (or any hash route) still works.
+        run: cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
