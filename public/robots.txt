@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://plug-and-play-editor.dev/sitemap.xml

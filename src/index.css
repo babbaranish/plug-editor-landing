@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply min-h-screen overflow-x-hidden bg-background text-on-background font-body antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    @apply bg-primary-container text-on-primary-container;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .dot-grid {
+    background-image: radial-gradient(rgba(66, 71, 84, 0.6) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Reveal-on-scroll: hidden until `is-visible` is added by IntersectionObserver. */
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  /* a11y: never leave content invisible for users who prefer reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Shimmer text gradient sweep — used on hero accent. */
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      #adc6ff 0%,
+      #d0bcff 25%,
+      #ffffff 50%,
+      #d0bcff 75%,
+      #adc6ff 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+
+  /* Pressed-button micro-interaction. */
+  .btn-press {
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .btn-press:hover {
+    transform: translateY(-1px);
+  }
+  .btn-press:active {
+    transform: translateY(0) scale(0.98);
+  }
+  /* Skip-link for keyboard users — visible on focus only. */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: #adc6ff;
+    color: #002e6a;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    left: 8px;
+  }
+}
+
+/* === Plug-and-Play Editor: dark theme overrides to match landing palette === */
+.demo-editor-shell .play-editor-container {
+  --pe-bg: #0b0e15;
+  --pe-text: #e1e2ec;
+  --pe-border: #424754;
+  --pe-toolbar-bg: #0b0e15;
+  --pe-toolbar-border: #424754;
+  --pe-toolbar-button-hover: #1d2027;
+  --pe-toolbar-button-active: #272a31;
+  --pe-primary: #adc6ff;
+  --pe-font-family: 'Inter', system-ui, sans-serif;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.demo-editor-shell .play-editor-toolbar {
+  background: #0b0e15 !important;
+  border-bottom: 1px solid #424754 !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-radius: 0 !important;
+  padding: 8px 12px !important;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.demo-editor-shell .play-editor-toolbar button,
+.demo-editor-shell .play-editor-toolbar select {
+  color: #c2c6d6 !important;
+  background: transparent !important;
+  border-radius: 4px !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.demo-editor-shell .play-editor-toolbar button:hover,
+.demo-editor-shell .play-editor-toolbar select:hover {
+  background: #1d2027 !important;
+  color: #e1e2ec !important;
+}
+
+.demo-editor-shell .play-editor-toolbar button.active {
+  background: #272a31 !important;
+  color: #adc6ff !important;
+}
+
+.demo-editor-shell .play-editor-area {
+  background: #0b0e15 !important;
+  color: #e1e2ec !important;
+  border: none !important;
+  flex: 1;
+  min-height: 220px;
+  padding: 24px !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  outline: none;
+}
+
+.demo-editor-shell .play-editor-area h1,
+.demo-editor-shell .play-editor-area h2,
+.demo-editor-shell .play-editor-area h3 {
+  color: #e1e2ec;
+  margin-top: 0;
+}
+
+.demo-editor-shell .play-editor-area a {
+  color: #adc6ff;
+}
+
+/* Stronger contrast for inline {{token}} chips inside the editor area. */
+.demo-editor-shell .play-editor-area span[style*="background"],
+.demo-editor-shell .play-editor-area code,
+.demo-editor-shell .play-editor-area .pe-token,
+.demo-editor-shell .play-editor-area mark {
+  color: #ffffff !important;
+  background-color: rgba(173, 198, 255, 0.35) !important;
+  border: 1px solid rgba(173, 198, 255, 0.55) !important;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* Editor's own status bar (word/character count) — override low-contrast defaults. */
+.demo-editor-shell .play-editor-status-bar {
+  background: #0b0e15 !important;
+  color: #c2c6d6 !important;
+  border-top: 1px solid #424754 !important;
+  font-size: 12px !important;
+}
+
+/* Defensive: any remaining muted text the editor may render. */
+.demo-editor-shell .play-editor-area,
+.demo-editor-shell .play-editor-area p,
+.demo-editor-shell .play-editor-area li {
+  color: #e1e2ec !important;
+}
+.demo-editor-shell .play-editor-area [style*="color"] {
+  color: #e1e2ec !important;
+}
